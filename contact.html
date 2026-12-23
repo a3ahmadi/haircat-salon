@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="description" content="نشانی، شماره تماس و ساعات کاری آرایشگاه مردانه هیر کات.">
+  <title>تماس با ما | هیر کات</title>
+  <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./services.js" defer></script>
+  <script src="./layout.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body data-page="contact">
+  <main class="wrap inner-page" id="main-content">
+    <div class="inner-split">
+      <div class="page-heading">
+        <h1>تماس با ما</h1>
+        <p>برای سؤال دربارهٔ خدمات یا پیگیری نوبت می‌توانی با سالن تماس بگیری. برای نوبت جدید، زمان مراجعه را در فرم رزرو انتخاب کن.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" type="button" data-book><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg>رزرو نوبت</button>
+        </div>
+      </div>
+      <address class="contact-details contact-card">
+        <div class="contact-card-row">
+          <span class="contact-card-icon"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg></span>
+          <div><h2>نشانی سالن</h2><p data-salon-address></p></div>
+        </div>
+        <div class="contact-card-row">
+          <span class="contact-card-icon"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg></span>
+          <div><h2>شماره تماس</h2><p><a data-salon-phone dir="ltr"></a></p></div>
+        </div>
+        <div class="contact-card-row">
+          <span class="contact-card-icon"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg></span>
+          <div><h2>ساعات کاری</h2><p data-salon-hours></p></div>
+        </div>
+      </address>
+    </div>
+  </main>
+</body>
+</html>

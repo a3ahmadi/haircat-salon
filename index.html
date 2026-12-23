@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7f0">
+  <meta name="description" content="آرایشگاه مردانه هیر کات با خدمات اصلاح و مراقبت مو، پوست و ناخن. خدمت و زمان مراجعه‌ات را انتخاب کن.">
+  <title>هیر کات | آرایشگاه مردانه</title>
+  <link rel="preload" href="./assets/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="./assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js" defer></script>
+  <script src="./services.js" defer></script>
+  <script src="./layout.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body data-page="home">
+  <main id="main-content">
+    <section class="hero wrap" id="home" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="eyebrow">آرایشگاه مردانه</p>
+        <h1 id="hero-title">اصلاح دقیق،<br><em>استایل خودت.</em></h1>
+        <p class="hero-description">کوتاهی مو، اصلاح ریش و حالت‌دهی متناسب با سلیقه‌ات. خدمت و زمان مراجعه‌ات را انتخاب کن.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" type="button" data-book><svg class="icon"><use href="#calendar"/></svg>رزرو نوبت</button>
+          <a class="text-link" href="./services.html">دیدن خدمات<svg class="icon"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="hero-photo">
+        <img src="./assets/barber.webp" width="1380" height="920" alt="آرایشگر در حال کوتاه کردن موی یک مشتری" fetchpriority="high">
+      </div>
+    </section>
+
+    <section class="services wrap" id="services" aria-labelledby="services-title">
+      <div class="section-intro">
+        <h2 id="services-title">خدمات آرایشگاه</h2>
+        <p>برای رزرو، خدمت دلخواهت را انتخاب کن.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card">
+          <img src="./assets/haircut.webp" width="600" height="390" alt="مدل موی کوتاه با فید طبیعی" loading="lazy">
+          <div class="service-content">
+            <h3 id="haircut-name">اصلاح سر و صورت</h3>
+            <p>از مدل کلاسیک تا فید، متناسب با فرم صورتت.</p>
+            <div class="service-meta">
+              <span><svg class="icon"><use href="#clock"/></svg>۱ ساعت</span>
+              <button class="text-link" type="button" data-book="haircut" aria-label="رزرو اصلاح سر و صورت">رزرو نوبت<svg class="icon"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+        </article>
+        <article class="service-card">
+          <img src="./assets/beard.webp" width="600" height="390" alt="خط‌گیری ریش با ماشین اصلاح" loading="lazy">
+          <div class="service-content">
+            <h3 id="beard-name">اصلاح ریش</h3>
+            <p>مرتب‌کردن و خط‌گیری ریش با فرم دلخواهت.</p>
+            <div class="service-meta">
+              <span><svg class="icon"><use href="#clock"/></svg>۱ ساعت</span>
+              <button class="text-link" type="button" data-book="beard" aria-label="رزرو اصلاح ریش">رزرو نوبت<svg class="icon"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+        </article>
+        <article class="service-card">
+          <img src="./assets/styling.webp" width="600" height="390" alt="حالت دادن به مو با شانه" loading="lazy">
+          <div class="service-content">
+            <h3 id="styling-name">استایل مو و ریش</h3>
+            <p>فرم‌دادن به مو برای استفاده روزمره یا مناسبت‌ها.</p>
+            <div class="service-meta">
+              <span><svg class="icon"><use href="#clock"/></svg>۱ ساعت</span>
+              <button class="text-link" type="button" data-book="styling" aria-label="رزرو استایل مو و ریش">رزرو نوبت<svg class="icon"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="services-more"><a class="text-link" href="./services.html">مشاهده همهٔ خدمات<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+    </section>
+
+    <section class="about wrap" id="about" aria-labelledby="about-title">
+      <div class="about-photo">
+        <img src="./assets/studio.webp" width="960" height="640" alt="فضای یک آرایشگاه مردانه با صندلی‌های مشکی و آینه‌های قوسی" loading="lazy">
+      </div>
+      <div class="about-content">
+        <p class="eyebrow">درباره ما</p>
+        <h2 id="about-title">آرایشگاه <span data-salon-name>هیر کات</span></h2>
+        <p>قبل از شروع درباره مدل دلخواهت صحبت می‌کنیم. اگر هنوز مدل خاصی در نظر نداری، با توجه به فرم صورت و جنس مویت، برای انتخاب مدل راهنمایی‌ات می‌کنیم.</p>
+        <a class="text-link section-link" href="./about.html">درباره <span data-salon-name>هیر کات</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-inner">
+        <div>
+          <h2 id="contact-title">تماس با ما</h2>
+          <p data-salon-address></p>
+        </div>
+        <a class="button button-primary" href="./contact.html">راه‌های تماس<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>
