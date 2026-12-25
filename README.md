@@ -1,29 +1,28 @@
 # هیر کات
 
-سایت فارسی آرایشگاه مردانه با HTML، CSS و جاوااسکریپت. برای پیش‌نمایش، `index.html` را در مرورگر باز کنید.
+سایت ایستای آرایشگاه مردانه با مسیرهای نسبی برای GitHub Pages. برای پیش‌نمایش، `index.html` را در مرورگر باز کنید.
 
-## تنظیم اطلاعات سالن
+## اطلاعات سالن و محتوا
 
-نام، اطلاعات تماس فرضی، منطقهٔ زمانی سالن و مبلغ نمونهٔ بیعانه در `config.js` قرار دارند. قبل از انتشار برای یک سالن واقعی، اطلاعات تماس و مبلغ را تنظیم کنید. فهرست کامل خدمات و توضیح هر خدمت در `services.js` است. دسته‌بندی و نام خدمات با الهام از [صفحهٔ خدمات لوکات](https://loucut.com/fa/services) تنظیم شده‌اند.
+شماره، نشانی، شناسهٔ اینستاگرام و ساعت کار در `config.js` نمونه هستند. شناسهٔ اینستاگرام را بدون @ وارد کنید. خدمات و قیمت‌های نمونه به تومان در `services.js` قرار دارند. نام و دسته‌بندی خدمات با استفاده از [فهرست لوکات](https://loucut.com/fa/services) تنظیم شده‌اند. برای ویرایش نوشته‌های مجله، `articles.js` را تغییر دهید. شناسهٔ یکتای هر مقاله در نشانی صفحهٔ جزئیات به کار می‌رود. کلید خدمت مرتبط باید در فهرست خدمات موجود باشد.
 
-## نوبت‌دهی و پرداخت
+## رزرو و پرداخت
 
-فرم از امروز تا هفت روز بعد را بر اساس ساعت تهران نمایش می‌دهد. نوبت‌ها یک‌ساعته هستند و آخرین نوبت از ۲۲ تا ۲۳ است. شماره تماس و پذیرش قوانین الزامی‌اند. مبلغ بیعانه پیش از پرداخت نمایش داده می‌شود. در نسخهٔ استاتیک فعلی، فشردن دکمهٔ پرداخت پیام خطای سرویس را نشان می‌دهد. هیچ مبلغی دریافت یا نوبتی ثبت نمی‌شود و اطلاعات واردشده در فرم ذخیره نمی‌شود.
+کاربر در مرحلهٔ اول یک یا چند خدمت، سپس روز و ساعت را انتخاب می‌کند. در مرحلهٔ دوم، نام اختیاری است و شمارهٔ تماس و پذیرش قوانین لازم‌اند. بیعانه ۵۰ درصد جمع قیمت خدمات انتخاب‌شده است.
+
+هر نوبت یک ساعت است. هشت روز از امروز به وقت تهران نمایش داده می‌شود. در `config.js`، کلیدهای `unavailable` تعداد روزهای فاصله از امروز هستند. مقدار هر کلید ساعت شروع نوبت‌های پر را تعیین می‌کند. برای بستن کل روز، مقدار روز دوم را به‌عنوان الگو ببینید.
+
+ظرفیت‌های نمایشی بین مرورگرهای مختلف هماهنگ نمی‌شوند. کاربر پس از انتخاب پرداخت پیام خطای سرویس را می‌بیند. سایت وجهی دریافت نمی‌کند، نوبتی ثبت نمی‌کند و اطلاعات فرم را به سرور نمی‌فرستد.
 
 ## انتشار روی GitHub Pages
 
-فایل‌های پروژه را در ریشهٔ مخزن GitHub قرار دهید. در **Settings → Pages**، گزینهٔ **Deploy from a branch** را انتخاب کنید. شاخهٔ حاوی فایل‌ها و پوشهٔ **/(root)** را انتخاب و ذخیره کنید. [راهنمای GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+در **Settings → Pages** گزینهٔ **Deploy from a branch**، شاخهٔ اصلی و پوشهٔ **/(root)** را انتخاب کنید. [راهنمای انتشار](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-## تصاویر
+## منابع تصاویر و ویدیوها
 
-تصاویر نمونه با ابزار داخلی ImageGen ساخته شده‌اند. عکس‌های اصلی در `assets/barber.webp`، `assets/haircut.webp`، `assets/beard.webp`، `assets/styling.webp` و `assets/studio.webp` قرار دارند. تصاویر دسته‌های مراقبتی در `assets/hair-care.webp`، `assets/skin-care.webp` و `assets/nail-care.webp` ذخیره شده‌اند.
+عکس‌های نمونه در پوشهٔ `assets` از مجموعه‌های عمومیِ تصاویر استوک تهیه شده‌اند. عکس‌های گالری برای انتخاب مدل مو هستند. مشخصات مجوزها و منبع عکس‌ها در پیوندهای زیر آمده است.
 
-<details>
-<summary>دستورهای ساخت تصاویر</summary>
-
-- **صفحهٔ اصلی** — Photorealistic editorial photograph for an upscale Persian men's barbershop homepage hero, widescreen 3:2 landscape. Moody contemporary walnut-and-black barbershop, close-up profile of an elegant dark-haired masculine Middle Eastern customer with a precise textured taper fade and neat dark beard, draped in a black barber cape. He faces left with eyes lowered, barber's hands naturally tending the hair with a small black clipper from the upper left. Strong warm amber sidelight grazing skin and hair, espresso brown and deep black tones, dusty film softness, dark walnut shelving soft in the background, organic grain, authentic documentary moment. Main head centered slightly to the right, leave breathing room around the subject, medium close framing suitable for landscape crop. Premium fashion campaign, muted warm tones, natural skin. No text, no lettering, no logos, no collage, no graphic borders.
-- **خدمات** — One ultra-wide 3:2 photo contact sheet composed of THREE equal side-by-side rectangular photo panels, each occupying exactly one third of width, full height, with clean exact abutting boundaries at 33% and 66%, no gutter no borders. Each panel is a separate premium realistic barbershop editorial image in warm caramel, black & muted cream tones, visually readable when cropped into horizontal slices around midheight. LEFT THIRD: close rear three-quarter shot of a man's freshly sculpted dark taper fade haircut, barber's black shirt unfocused, warm natural amber light. MIDDLE THIRD: side profile close-up of elegant adult Persian man's trimmed textured beard, barber's professional grooming trimmer by the cheek, coffee colored background. RIGHT THIRD: close-up of fingers combing dark thick hair with a black comb, barbershop styling, amber directional natural light. Keep all main action along the middle horizontal axis of the full sheet. Authentic documentary photography, soft background, realistic skin and hair. No text, no lettering, no logos, no frame.
-- **فضای سالن** — Landscape realistic high-end editorial photograph of an intimate men's barber studio interior with two empty black leather barber chairs, walnut workstations, arched warm lit mirrors, warm taupe walls. Soft afternoon sunlight through tall windows on the left, clean minimal space, soft film grain, cinematic dark brown tonal curves, no people, no labels or writing. Wide 3:2 architecture composition.
-- **دسته‌های مراقبتی** — A seamless three-column photographic contact sheet for a refined men's barbershop, wide 3:2 canvas, exactly equal independent vertical thirds for later crop, no gutters, no text. Left third: professional salon stylist applying a little hair color or conditioner with a flat tint brush to the textured dark hair of an adult male client, black cape, side close up. Middle third: professional salon facial for adult male client reclined with closed eyes, beige towel, beauty specialist's hands gently applying a facial product with a soft fan brush to his cheek, no devices. Right third: close-up professional manicure, grooming specialist's hands gently filing a seated adult male client's fingernail, linen towel underneath. Center each subject and key action vertically within the middle 45 percent of each panel, since each third will be cropped horizontally to landscape format. Consistent rich walnut, caramel, warm muted cream and espresso tones. Photorealistic editorial beauty photography, authentic tools, quiet soft directional light, natural skin, neutral expressions, no branding, no graphic layout, no words.
-
-</details>
+- تصاویر اصلاح مو، مراقبت ناخن و کوتاهی ریش، تحت [مجوز Unsplash](https://unsplash.com/license) و [مجوز Pexels](https://www.pexels.com/license/). [booking-platform](https://github.com/Pachara2332/booking-platform/blob/HEAD/scripts/demo-photos/CREDITS.md)، [kabsi-canvas](https://github.com/itskaysyoga-gif/kabsi-canvas/blob/HEAD/public/photos/CREDITS.md)
+- عکس‌های آرایشگاه و ابزار، پرتره‌ها و خدمات نمونه. [drift-barber](https://github.com/IHANsaja/drift-barber/blob/HEAD/public/media/photos/CREDITS.md)، [hairsaloon](https://github.com/M-AmirLatif/hairsaloon/blob/HEAD/ATTRIBUTION.md)، [Mini_Project_Barbershop](https://github.com/Yntzie/Mini_Project_Barbershop/blob/HEAD/public/images/CREDITS.md)، [portfolio](https://github.com/AntczakJ/portfolio/blob/HEAD/projects/razors-edge/web/public/images/CREDITS.md)
+- ویدیوهای نمایشی از طریق پخش‌کنندهٔ یوتیوب، پس از انتخاب کاربر بارگذاری می‌شوند. [حرکت قیچی بین انگشتان](https://www.youtube.com/watch?v=RwLRV9NZac0) و [کنترل قیچی](https://www.youtube.com/watch?v=DV90HNiZqVA)
+- فونت وزیرمتن و آیکون‌های Lucide به همراه مجوزهایشان در `assets` قرار دارند.

@@ -1,195 +1,214 @@
 const salon = window.SALON;
 const services = window.SERVICES;
-const persianNumber = new Intl.NumberFormat("fa-IR");
-document.title = document.title.replace("هیر کات", salon.name);
+const offerings = services.flatMap(group => group.items);
+const articles = window.ARTICLES;
+const page = document.body.dataset.page;
+const $ = selector => document.querySelector(selector);
+const number = new Intl.NumberFormat("fa-IR");
+const money = price => `${number.format(price)} تومان`;
+const getService = id => offerings.find(item => item.id === id);
+const articleUrl = article => `./article.html?id=${article.id}`;
 
-const salonDetails = { name: salon.name, address: salon.address, hours: salon.hours, phone: salon.phone };
-Object.entries(salonDetails).forEach(([key, value]) => {
-  document.querySelectorAll(`[data-salon-${key}]`).forEach((element) => {
-    element.textContent = value;
-    if (key === "phone") element.href = `tel:${value.replace(/[^+\d]/g, "")}`;
-  });
-});
-
-document.querySelector(`[data-page-link="${document.body.dataset.page}"]`)?.setAttribute("aria-current", "page");
-
-const catalogue = document.querySelector("#service-catalogue");
-if (catalogue) {
-  document.querySelector("#service-categories").innerHTML = services.map(({ id, name }) =>
-    `<a href="#${id}">${name}</a>`,
-  ).join("");
-
-  catalogue.innerHTML = services.map(({ id, name, image, alt, items }) => `
-    <section class="catalogue-section" id="${id}" aria-labelledby="title-${id}">
-      <div class="catalogue-photo"><img src="./assets/${image}" alt="${alt}" width="600" height="390" loading="lazy"></div>
-      <div class="catalogue-content">
-        <h2 id="title-${id}">${name}</h2>
-        <ul class="catalogue-items">
-          ${items.map((service) => `
-            <li>
-              <div><h3>${service.name}</h3><p>${service.description}</p></div>
-              <button class="text-link" type="button" data-book="${service.id}" aria-label="رزرو ${service.name}">رزرو نوبت${icon("arrow")}</button>
-            </li>`).join("")}
-        </ul>
-      </div>
-    </section>`).join("");
+function photo(file, alt, loading = "lazy") {
+  return `<img src="./assets/${file}.webp" alt="${alt}" loading="${loading}" decoding="async">`;
 }
 
-const menuToggle = document.querySelector(".menu-toggle");
-const siteNav = document.querySelector(".site-nav");
-const mobileLayout = window.matchMedia("(max-width: 730px)");
-const menuIcon = menuToggle.querySelector("use");
+document.title = document.title.replace("هیر کات", salon.name);
+for (const key of ["name", "address", "hours", "phone"]) {
+  document.querySelectorAll(`[data-salon-${key}]`).forEach(element => {
+    element.textContent = salon[key];
+    if (key === "phone") element.href = `tel:${salon.phone.replace(/[^+\d]/g, "")}`;
+  });
+}
+document.querySelectorAll("[data-instagram]").forEach(link => {
+  link.href = `https://www.instagram.com/${salon.instagram}/`;
+  link.querySelector("b").textContent = "@" + salon.instagram;
+});
+$(`[data-page-link="${page}"]`)?.setAttribute("aria-current", "page");
 
+const menuToggle = $(".menu-toggle");
+const siteNav = $(".site-nav");
 function setMenu(open) {
   siteNav.classList.toggle("is-open", open);
   menuToggle.setAttribute("aria-expanded", String(open));
   menuToggle.setAttribute("aria-label", open ? "بستن منو" : "باز کردن منو");
-  menuIcon.setAttribute("href", open ? "#close" : "#menu-icon");
+  menuToggle.querySelector("use").setAttribute("href", open ? "#close" : "#menu-icon");
 }
 
-document.documentElement.classList.add("menu-ready");
 menuToggle.addEventListener("click", () => setMenu(!siteNav.classList.contains("is-open")));
-mobileLayout.addEventListener("change", () => setMenu(false));
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".site-header") || event.target.closest(".site-nav a")) setMenu(false);
+window.matchMedia("(max-width: 860px)").addEventListener("change", () => setMenu(false));
+document.addEventListener("click", event => {
+  if (!event.target.closest(".menu-toggle")) setMenu(false);
+  event.target.closest("[data-close]")?.closest("dialog").close();
 });
-document.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", event => {
   if (event.key === "Escape" && siteNav.classList.contains("is-open")) {
     setMenu(false);
     menuToggle.focus();
   }
 });
 
-const dialog = document.querySelector(".booking-dialog");
-const form = document.querySelector("#booking-form");
-const serviceSelect = document.querySelector("#booking-service");
-const dates = document.querySelector("#booking-dates");
-const times = document.querySelector("#booking-times");
-const timeField = document.querySelector("#booking-time-field");
-const noSlots = document.querySelector("#no-slots");
-const phone = document.querySelector("#booking-phone");
-const rules = document.querySelector("#accept-rules");
-const paymentButton = document.querySelector("#go-to-payment");
-const paymentHint = document.querySelector("#booking-payment-hint");
-const paymentError = document.querySelector("#payment-error");
-const salonClock = new Intl.DateTimeFormat("en-GB", {
-  timeZone: salon.timeZone, year: "numeric", month: "numeric", day: "numeric",
-  hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23",
-});
-const dateFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
-  timeZone: "UTC", weekday: "long", day: "numeric", month: "long",
-});
-const hourFormat = new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2 });
-const hourMs = 60 * 60 * 1000;
-const timeGroups = [
-  { name: "صبح و ظهر", start: 9, end: 15 },
-  { name: "بعدازظهر و شب", start: 15, end: 23 },
-];
-
-document.querySelector("#booking-deposit").textContent = `${persianNumber.format(salon.deposit)} تومان`;
-services.forEach(({ name, items }) => {
-  const group = document.createElement("optgroup");
-  group.label = name;
-  items.forEach((service) => group.append(new Option(service.name, service.id)));
-  serviceSelect.append(group);
-});
-
-function dateParts(format, date) {
-  return Object.fromEntries(format.formatToParts(date).map(({ type, value }) => [type, value]));
+function normalize(text) {
+  return text.toLowerCase().replace(/ي|ى/g, "ی").replace(/ك/g, "ک")
+    .replace(/[آأإ]/g, "ا").replace(/[\s\u200c\u064b-\u065fـ]/g, "");
 }
 
-function salonTime() {
-  const { year, month, day, hour, minute, second } = dateParts(salonClock, new Date());
-  // UTC calendar arithmetic represents the wall-clock date and time in the salon's timezone.
-  return Date.UTC(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute), Number(second));
+function matches(query, ...parts) {
+  return normalize(parts.join(" ")).includes(normalize(query));
 }
 
-function fillDates() {
-  const dayMs = 24 * hourMs;
-  const firstDay = Math.floor(salonTime() / dayMs) * dayMs;
-  dates.innerHTML = Array.from({ length: 8 }, (_, offset) => {
-    const value = firstDay + offset * dayMs;
-    const { weekday, day, month } = dateParts(dateFormat, new Date(value));
-    return `<label class="slot-choice">
-      <input type="radio" name="booking-day" value="${value}" required>
-      <span class="date-slot"><strong>${offset === 0 ? "امروز" : weekday}</strong><small>${day} ${month}</small></span>
-    </label>`;
-  }).join("");
+const searchPanel = $(".search-panel");
+const queryInput = $("#site-query");
+const searchResults = $("#search-results");
+function searchSite() {
+  const query = queryInput.value;
+  const foundServices = offerings.filter(item => matches(query, item.name, item.description));
+  const foundArticles = articles.filter(story => matches(query, story.title, story.category,
+    story.intro, story.tip, ...story.sections.flat()));
+  const serviceRows = foundServices.map(item => `
+    <button type="button" class="result" data-book="${item.id}">${item.name}<small>${money(item.price)} · رزرو</small></button>`);
+  const articleRows = foundArticles.map(story => `
+    <a class="result" href="${articleUrl(story)}">${story.title}${icon("move")}</a>`);
+  searchResults.innerHTML = (serviceRows.length ? `<h2>خدمات (${number.format(serviceRows.length)})</h2>${serviceRows.join("")}` : "")
+    + (articleRows.length ? `<h2>مقالات (${number.format(articleRows.length)})</h2>${articleRows.join("")}` : "")
+    || '<p class="empty">نتیجه‌ای پیدا نشد. یک عبارت کوتاه‌تر را امتحان کن.</p>';
+}
+queryInput.addEventListener("input", searchSite);
+document.querySelectorAll(".search-trigger").forEach(button => button.addEventListener("click", () => {
+  queryInput.value = "";
+  searchSite();
+  searchPanel.showModal();
+  searchPanel.scrollTop = 0;
+  queryInput.focus();
+}));
+
+function tabButtons(options, selected) {
+  return options.map(({ id, name }) =>
+    `<button type="button" data-tab="${id}" aria-pressed="${selected === id}">${name}</button>`,
+  ).join("");
 }
 
-function fillTimes(day) {
-  const now = salonTime();
-  times.innerHTML = timeGroups.map(({ name, start, end }) => `
-    <div class="time-group" role="group" aria-label="${name}">
-      <p>${name}</p>
-      <div class="time-options">
-        ${Array.from({ length: end - start }, (_, index) => {
-          const hour = start + index;
-          const value = day + hour * hourMs;
-          return `<label class="slot-choice">
-            <input type="radio" name="booking-hour" value="${value}" required ${value < now ? "disabled" : ""}>
-            <span class="time-slot">${hourFormat.format(hour)}:۰۰</span>
-          </label>`;
-        }).join("")}
-      </div>
-    </div>`).join("");
-  noSlots.hidden = Boolean(times.querySelector("input:enabled"));
-  timeField.hidden = false;
-}
-
-function updatePaymentButton() {
-  paymentButton.disabled = !rules.checked;
-  paymentHint.hidden = rules.checked;
-}
-
-function checkPhone() {
-  const digits = "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩";
-  const number = phone.value.trim()
-    .replace(/[۰-۹٠-٩]/g, (digit) => String(digits.indexOf(digit) % 10))
-    .replace(/[\s()-]/g, "");
-  phone.setCustomValidity(number && !/^\+?\d{10,15}$/.test(number)
-    ? "شمارهٔ تماس را با ۱۰ تا ۱۵ رقم وارد کن."
-    : "");
-}
-
-dates.addEventListener("change", (event) => fillTimes(Number(event.target.value)));
-rules.addEventListener("change", updatePaymentButton);
-phone.addEventListener("input", checkPhone);
-form.addEventListener("input", () => { paymentError.hidden = true; });
-
-document.querySelectorAll("[data-book]").forEach((trigger) => {
-  trigger.setAttribute("aria-haspopup", "dialog");
-  trigger.addEventListener("click", () => {
-    form.reset();
-    times.replaceChildren();
-    timeField.hidden = true;
-    paymentError.hidden = true;
-    checkPhone();
-    fillDates();
-    updatePaymentButton();
-    serviceSelect.value = trigger.dataset.book || "";
-    setMenu(false);
-    trigger.focus({ preventScroll: true });
-    dialog.showModal();
-    dialog.scrollTop = 0;
-    document.querySelector("#booking-title").focus();
-  });
-});
-
-document.querySelector(".close-dialog").addEventListener("click", () => dialog.close());
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!rules.checked) return;
-
-  const day = dates.querySelector("input:checked");
-  const selectedTime = times.querySelector("input:checked");
-  if (!selectedTime || Number(selectedTime.value) < salonTime()) {
-    fillTimes(Number(day.value));
-    paymentError.textContent = "زمان انتخاب‌شده در دسترس نیست. روز یا ساعت دیگری را انتخاب کن.";
-  } else {
-    paymentError.textContent = "مشکل در سرویس پرداخت. پرداخت انجام نشد و نوبتی ثبت نشد.";
+function setupCatalogue() {
+  const categoryTabs = $("#service-categories");
+  const catalogue = $("#service-catalogue");
+  const filter = $("#filter-service");
+  const categories = [{ id: "all", name: "همه" }, ...services];
+  function render() {
+    const hash = location.hash.slice(1);
+    const category = categories.some(group => group.id === hash) ? hash : "all";
+    categoryTabs.innerHTML = tabButtons(categories, category);
+    catalogue.innerHTML = services.filter(group => category === "all" || category === group.id).map(group => {
+      const items = group.items.filter(item => matches(filter.value, item.name, item.description, group.name));
+      if (!items.length) return "";
+      return `<section class="service-section">
+        <div class="service-cover">${photo(group.photo, group.alt)}
+          <h2>${group.name}</h2>
+        </div>
+        <div class="price-list">${items.map(item => `
+          <div class="price-item">
+            <details><summary>${item.name} ${icon("down")}</summary><p>${item.description}</p></details>
+            <div class="price-action"><span>${money(item.price)}</span>
+              <button type="button" class="mini-book" data-book="${item.id}" aria-label="رزرو ${item.name}">رزرو${icon("plus")}</button>
+            </div>
+          </div>`).join("")}</div>
+      </section>`;
+    }).join("") || '<p class="empty">خدمتی پیدا نشد. عبارت یا دسته را تغییر بده.</p>';
   }
-  paymentError.hidden = false;
-  paymentError.scrollIntoView({ block: "nearest" });
-});
+  categoryTabs.addEventListener("click", event => {
+    const tab = event.target.closest("button");
+    if (!tab) return;
+    filter.value = "";
+    location.hash = tab.dataset.tab;
+    render();
+    categoryTabs.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+    categoryTabs.scrollIntoView({ block: "nearest", behavior: "instant" });
+  });
+  window.addEventListener("hashchange", render);
+  filter.addEventListener("input", render);
+  render();
+}
+
+function readingTime(story) {
+  const count = story.sections.flat().join(" ").split(/\s+/).length;
+  return number.format(Math.ceil(count / 130)) + " دقیقه مطالعه";
+}
+
+function articleCard(story) {
+  return `<a class="article-card" href="${articleUrl(story)}">
+    <div class="crop">${photo(story.photo, story.alt)}</div>
+    <div><small>${story.category} · ${readingTime(story)}</small><h3>${story.title} ${icon("move")}</h3></div>
+  </a>`;
+}
+
+function magazine() {
+  const categories = ["همه", ...new Set(articles.map(story => story.category))];
+  const topics = $("#article-topics");
+  function showCategory(category) {
+    const stories = articles.filter(story => category === "همه" || story.category === category);
+    const [main, ...more] = stories;
+    $("#article-list").innerHTML = `<a class="feature-story" href="${articleUrl(main)}">
+      <div class="crop">${photo(main.photo, main.alt, "eager")}</div>
+      <div><small>${main.category} · ${readingTime(main)}</small><h2>${main.title}</h2>
+        <p>${main.intro}</p><span class="text-link">خواندن مقاله ${icon("arrow")}</span>
+      </div>
+    </a><div class="article-grid">${more.map(articleCard).join("")}</div>`;
+    topics.querySelectorAll("button").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.tab === category));
+    });
+  }
+  topics.innerHTML = tabButtons(categories.map(name => ({ name, id: name })), "همه");
+  topics.addEventListener("click", event => {
+    if (event.target.dataset.tab) showCategory(event.target.dataset.tab);
+  });
+  showCategory("همه");
+}
+
+function renderStory() {
+  const id = new URLSearchParams(location.search).get("id");
+  const story = articles.find(item => item.id === id);
+  if (!story) {
+    $("#story").innerHTML = '<h1>مقاله پیدا نشد</h1><a class="text-link" href="./articles.html">بازگشت به مجله</a>';
+    return;
+  }
+  document.title = story.title + " | " + salon.name;
+  document.querySelector('meta[name="description"]').content = story.intro;
+  const related = articles.filter(other => other !== story)
+    .sort((a, b) => Number(b.category === story.category) - Number(a.category === story.category)).slice(0, 3);
+  $("#story").innerHTML = `
+    <div class="story-opener">
+      <div><a class="text-link" href="./articles.html">${icon("next")} مجله هیر کات</a>
+        <p class="eyebrow">${story.category} · ${readingTime(story)}</p>
+        <h1>${story.title}</h1><p>${story.intro}</p>
+      </div>
+      <div class="crop">${photo(story.photo, story.alt, "eager")}</div>
+    </div>
+    <div class="reading-layout">
+      <nav class="chapter-nav" aria-label="بخش‌های مقاله">
+        <h2>در این مقاله</h2>
+        ${story.sections.map(([heading], i) => `<a href="#part-${i}">${number.format(i + 1)}. ${heading}</a>`).join("")}
+      </nav>
+      <div class="prose">${story.sections.map(([heading, body], i) => `
+        <section id="part-${i}"><h2>${heading}</h2><p>${body}</p></section>
+        ${i === 0 ? `<aside><strong>پیشنهاد آرایشگر</strong><p>${story.tip}</p></aside>` : ""}`).join("")}
+      </div>
+      <aside class="article-appointment"><h2>خدمت مرتبط</h2><p>${getService(story.service).name}</p>
+        <button class="button button-primary" data-book="${story.service}">رزرو نوبت ${icon("arrow")}</button>
+      </aside>
+    </div>
+    <h2 class="related-title">پیشنهاد برای مطالعه</h2>
+    <div class="article-grid">${related.map(articleCard).join("")}</div>`;
+  const progress = $(".reading-progress");
+  function updateProgress() {
+    const end = $(".related-title").getBoundingClientRect().top + scrollY - innerHeight;
+    progress.style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, end))})`;
+  }
+  addEventListener("scroll", updateProgress, { passive: true });
+  addEventListener("resize", updateProgress);
+  updateProgress();
+}
+
+if (page === "services") setupCatalogue();
+if (page === "articles") {
+  if ($("#article-list")) magazine();
+  else renderStory();
+}
