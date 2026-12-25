@@ -24,7 +24,11 @@ document.querySelectorAll("[data-instagram]").forEach(link => {
   link.href = `https://www.instagram.com/${salon.instagram}/`;
   link.querySelector("b").textContent = "@" + salon.instagram;
 });
-$(`[data-page-link="${page}"]`)?.setAttribute("aria-current", "page");
+document.querySelectorAll(`[data-page-link="${page}"]`).forEach(link => link.setAttribute("aria-current", "page"));
+
+$(".mobile-dock-top").addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+});
 
 const menuToggle = $(".menu-toggle");
 const siteNav = $(".site-nav");
@@ -36,7 +40,7 @@ function setMenu(open) {
 }
 
 menuToggle.addEventListener("click", () => setMenu(!siteNav.classList.contains("is-open")));
-window.matchMedia("(max-width: 860px)").addEventListener("change", () => setMenu(false));
+window.matchMedia("(max-width: 1023px)").addEventListener("change", () => setMenu(false));
 document.addEventListener("click", event => {
   if (!event.target.closest(".menu-toggle")) setMenu(false);
   event.target.closest("[data-close]")?.closest("dialog").close();

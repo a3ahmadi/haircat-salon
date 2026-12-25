@@ -21,7 +21,6 @@ document.body.insertAdjacentHTML("afterbegin", `
     <symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
     <symbol id="next" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="move" viewBox="0 0 24 24"><path d="M7 17V7h10"/><path d="M17 17 7 7"/></symbol>
@@ -55,7 +54,37 @@ document.body.insertAdjacentHTML("afterbegin", `
         </button>
       </div>
     </div>
-  </header>`);
+  </header>
+
+<nav id="navMenuMobile" class="mobile-dock" aria-label="منوی پایین موبایل">
+  <div class="mobile-dock-items">
+    <a href="./index.html" data-page-link="home" class="mobile-dock-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+        <span class="mobile-dock-label">خانه</span>
+    </a>
+
+    <button type="button" class="mobile-dock-item search-trigger" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 4.5 4.5"/></svg>
+        <span class="mobile-dock-label">جستجو</span>
+    </button>
+
+    <button type="button" class="mobile-dock-item mobile-dock-top" aria-label="بازگشت به بالای صفحه">
+        <span class="mobile-dock-top-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+        </span>
+        <span class="mobile-dock-label">بالا</span>
+    </button>
+
+    <a href="./services.html" data-page-link="services" class="mobile-dock-item">
+        ${icon("scissors")}
+        <span class="mobile-dock-label">خدمات</span>
+    </a>
+    <button type="button" class="mobile-dock-item" data-book aria-haspopup="dialog">
+        ${icon("calendar")}
+        <span class="mobile-dock-label">رزرو نوبت</span>
+    </button>
+  </div>
+</nav>`);
 
 document.body.insertAdjacentHTML("beforeend", `
   <footer class="site-footer">

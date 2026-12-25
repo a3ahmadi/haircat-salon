@@ -18,11 +18,10 @@
 
 در **Settings → Pages** گزینهٔ **Deploy from a branch**، شاخهٔ اصلی و پوشهٔ **/(root)** را انتخاب کنید. [راهنمای انتشار](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-## منابع تصاویر و ویدیوها
+## منابع تصاویر
 
 عکس‌های نمونه در پوشهٔ `assets` از مجموعه‌های عمومیِ تصاویر استوک تهیه شده‌اند. عکس‌های گالری برای انتخاب مدل مو هستند. مشخصات مجوزها و منبع عکس‌ها در پیوندهای زیر آمده است.
 
 - تصاویر اصلاح مو، مراقبت ناخن و کوتاهی ریش، تحت [مجوز Unsplash](https://unsplash.com/license) و [مجوز Pexels](https://www.pexels.com/license/). [booking-platform](https://github.com/Pachara2332/booking-platform/blob/HEAD/scripts/demo-photos/CREDITS.md)، [kabsi-canvas](https://github.com/itskaysyoga-gif/kabsi-canvas/blob/HEAD/public/photos/CREDITS.md)
 - عکس‌های آرایشگاه و ابزار، پرتره‌ها و خدمات نمونه. [drift-barber](https://github.com/IHANsaja/drift-barber/blob/HEAD/public/media/photos/CREDITS.md)، [hairsaloon](https://github.com/M-AmirLatif/hairsaloon/blob/HEAD/ATTRIBUTION.md)، [Mini_Project_Barbershop](https://github.com/Yntzie/Mini_Project_Barbershop/blob/HEAD/public/images/CREDITS.md)، [portfolio](https://github.com/AntczakJ/portfolio/blob/HEAD/projects/razors-edge/web/public/images/CREDITS.md)
-- ویدیوهای نمایشی از طریق پخش‌کنندهٔ یوتیوب، پس از انتخاب کاربر بارگذاری می‌شوند. [حرکت قیچی بین انگشتان](https://www.youtube.com/watch?v=RwLRV9NZac0) و [کنترل قیچی](https://www.youtube.com/watch?v=DV90HNiZqVA)
 - فونت وزیرمتن و آیکون‌های Lucide به همراه مجوزهایشان در `assets` قرار دارند.

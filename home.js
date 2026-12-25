@@ -1,71 +1,117 @@
 const scenes = [
   [["barber-marco-vidal", "پرترهٔ مرد با موی حالت‌دار"], ["work-beard", "اصلاح خط ریش و دور گوش"]],
-  [["fresh-cut", "مدل موی کلاسیک"], ["gallery-04", "کوتاهی با قیچی"]],
+  [["fresh-cut", "مدل موی کلاسیک"], ["work-shears", "کوتاهی مو با شانه و قیچی"]],
   [["work-styling", "کوتاهی با قیچی"], ["founder-chair", "اصلاح صورت در سالن"]],
 ];
 let activeSlide = 0;
 const slideNumber = new Intl.NumberFormat("fa-IR", { minimumIntegerDigits: 2 });
 const frames = document.querySelectorAll(".frame");
-document.querySelectorAll("[data-slide]").forEach(button => button.addEventListener("click", () => {
-  activeSlide = (activeSlide + Number(button.dataset.slide) + scenes.length) % scenes.length;
-  scenes[activeSlide].forEach(([id, alt], index) => {
-    frames[index].innerHTML = photo(id, alt, "eager");
-  });
-  $(".frame-controls span").textContent = `${slideNumber.format(activeSlide + 1)} / ${slideNumber.format(scenes.length)}`;
-}));
-
 const popular = [["haircut", "cut-photo"], ["beard", "shave-photo"], ["styling", "salon-photo"], ["facial-classic", "service-facial"]];
-$("#popular").innerHTML = popular.map(([id, image]) => {
-  const item = getService(id);
-  return `<button type="button" class="quick-service" data-book="${id}" aria-label="رزرو ${item.name}">
-    <span class="crop">${photo(image, item.name)}</span>
-    <span><strong>${item.name}</strong><small>${money(item.price)}</small></span>
-    ${icon("move")}
-  </button>`;
-}).join("");
-
 const models = [
   ["fresh-cut", "کوتاهی مدرن", "haircut"], ["barber-idris-bello", "کوتاهی یکدست", "styling"],
   ["barber-jonah-pike", "ته‌ریش", "beard"], ["barber-marco-vidal", "کلاسیک", "styling"],
   ["barber-sasha-ren", "فرق کج", "haircut"], ["gallery-fade-mid", "فید کنار سر", "haircut"],
 ];
+$("#home-articles").innerHTML = articles.slice(0, 3).map(articleCard).join("");
+
+// Prepare the next pair behind the current images so switching never exposes the background.
+frames.forEach((frame, side) => {
+  scenes.slice(1).forEach(scene => {
+    frame.insertAdjacentHTML("beforeend", photo(...scene[side], "eager"));
+  });
+});
+
+function moveBanner(direction) {
+  activeSlide = (activeSlide + direction + scenes.length) % scenes.length;
+  frames.forEach(frame => {
+    Array.from(frame.children).forEach((img, i) => {
+      img.classList.toggle("is-active", i === activeSlide);
+      img.setAttribute("aria-hidden", String(i !== activeSlide));
+    });
+  });
+  $(".frame-controls span").textContent = `${slideNumber.format(activeSlide + 1)} / ${slideNumber.format(scenes.length)}`;
+}
+
+moveBanner(0);
+document.querySelectorAll("[data-slide]").forEach(button => {
+  button.addEventListener("click", () => moveBanner(Number(button.dataset.slide)));
+});
+
+$("#popular").innerHTML = popular.map(([id, image]) => {
+  const item = getService(id);
+  return `<button type="button" class="quick-service" data-book="${id}" aria-label="رزرو ${item.name}، ${money(item.price)}">
+    <span class="crop">${photo(image, "")}</span>
+    <strong>${item.name}</strong>
+    <span class="quick-action"><span>${money(item.price)}</span><b>رزرو ${icon("move")}</b></span>
+  </button>`;
+}).join("");
+
 const rail = $("#looks");
-rail.innerHTML = models.map(([id, title, service]) => `
+const cards = models.map(([id, title, service]) => `
   <button class="look" type="button" data-book="${service}" aria-label="رزرو ${getService(service).name} برای مدل ${title}">
     ${photo(id, title)}<span>${title} ${icon("move")}</span>
   </button>`).join("");
-const railButtons = document.querySelectorAll("[data-rail]");
-function updateRail() {
-  railButtons[0].disabled = Math.abs(rail.scrollLeft) < 2;
-  railButtons[1].disabled = Math.abs(rail.scrollLeft) + rail.clientWidth >= rail.scrollWidth - 2;
-}
-railButtons.forEach(button => button.addEventListener("click", () => {
-  const distance = rail.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap);
-  rail.scrollBy({ left: -Number(button.dataset.rail) * distance });
-}));
-rail.addEventListener("scroll", updateRail, { passive: true });
-new ResizeObserver(updateRail).observe(rail);
 
-const clips = [
-  { id: "RwLRV9NZac0", title: "چرخاندن قیچی بین انگشتان", cover: "gallery-tools-barber" },
-  { id: "DV90HNiZqVA", title: "حرکات نمایشی و کنترل قیچی", cover: "work-shears" },
-];
-const filmDialog = $(".media-view");
-$("#films").innerHTML = clips.map(({ title, cover }, i) => `
-  <button class="film" data-clip="${i}" aria-haspopup="dialog">
-    ${photo(cover, "")}
-    <span>${icon("play")}${title}</span>
-  </button>`).join("");
-$("#films").addEventListener("click", event => {
-  const button = event.target.closest("[data-clip]");
-  if (!button) return;
-  const { id, title } = clips[button.dataset.clip];
-  $("#film-title").textContent = title;
-  $("#player").innerHTML = `<iframe title="${title}" referrerpolicy="strict-origin-when-cross-origin"
-    src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&mute=1"
-    allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-  $("#watch-link").href = `https://www.youtube.com/watch?v=${id}`;
-  filmDialog.showModal();
+// The neighbouring sets supply the next cards while scrolling or swiping past either end.
+rail.innerHTML = cards.repeat(3);
+const count = models.length;
+let stride;
+let dragging = false;
+let settleTimer;
+function alignRail() {
+  const width = rail.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap);
+  const position = stride ? Math.round(-rail.scrollLeft / stride) % count : 0;
+  stride = width;
+  rail.scrollLeft = -(count + position) * stride;
+  updateVisibleModels();
+}
+
+function updateVisibleModels() {
+  const first = Math.round(-rail.scrollLeft / stride);
+  Array.from(rail.children).forEach((button, index) => {
+    const duplicate = index < first || index >= first + count;
+    button.tabIndex = duplicate ? -1 : 0;
+    button.setAttribute("aria-hidden", String(duplicate));
+  });
+}
+
+function settleRail() {
+  if (dragging) return;
+  // scrollLeft is rounded to device pixels. Wrap whole cards, not fractional offsets.
+  const index = Math.round(-rail.scrollLeft / stride);
+  if (index >= count * 2 || index < count) {
+    rail.scrollLeft = -(count + index % count) * stride;
+  }
+  updateVisibleModels();
+}
+
+function moveModels(direction) {
+  if (dragging) return;
+  const position = Math.round(-rail.scrollLeft / stride);
+  rail.scrollTo({ left: -(position + direction) * stride, behavior: "smooth" });
+}
+
+rail.addEventListener("scroll", () => {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(settleRail, 120);
+}, { passive: true });
+rail.addEventListener("pointerdown", () => { dragging = true; });
+for (const type of ["pointerup", "pointercancel"]) {
+  window.addEventListener(type, () => {
+    if (!dragging) return;
+    dragging = false;
+    settleRail();
+  });
+}
+
+document.querySelectorAll("[data-rail]").forEach(button => {
+  button.addEventListener("click", () => moveModels(Number(button.dataset.rail)));
 });
-filmDialog.addEventListener("close", () => $("#player").replaceChildren());
-$("#home-articles").innerHTML = articles.slice(0, 3).map(articleCard).join("");
+alignRail();
+new ResizeObserver(alignRail).observe(rail);
+
+setInterval(() => {
+  if (document.hidden || $("dialog[open]")) return;
+  moveBanner(1);
+  moveModels(1);
+}, 2000);
