@@ -12,7 +12,6 @@ const models = [
   ["barber-jonah-pike", "ته‌ریش", "beard"], ["barber-marco-vidal", "کلاسیک", "styling"],
   ["barber-sasha-ren", "فرق کج", "haircut"], ["gallery-fade-mid", "فید کنار سر", "haircut"],
 ];
-$("#home-articles").innerHTML = articles.slice(0, 3).map(articleCard).join("");
 
 // Prepare the next pair behind the current images so switching never exposes the background.
 frames.forEach((frame, side) => {
@@ -46,72 +45,78 @@ $("#popular").innerHTML = popular.map(([id, image]) => {
   </button>`;
 }).join("");
 
-const rail = $("#looks");
 const cards = models.map(([id, title, service]) => `
   <button class="look" type="button" data-book="${service}" aria-label="رزرو ${getService(service).name} برای مدل ${title}">
     ${photo(id, title)}<span>${title} ${icon("move")}</span>
-  </button>`).join("");
+  </button>`);
 
-// The neighbouring sets supply the next cards while scrolling or swiping past either end.
-rail.innerHTML = cards.repeat(3);
-const count = models.length;
-let stride;
-let dragging = false;
-let settleTimer;
-function alignRail() {
-  const width = rail.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap);
-  const position = stride ? Math.round(-rail.scrollLeft / stride) % count : 0;
-  stride = width;
-  rail.scrollLeft = -(count + position) * stride;
-  updateVisibleModels();
-}
-
-function updateVisibleModels() {
-  const first = Math.round(-rail.scrollLeft / stride);
-  Array.from(rail.children).forEach((button, index) => {
-    const duplicate = index < first || index >= first + count;
-    button.tabIndex = duplicate ? -1 : 0;
-    button.setAttribute("aria-hidden", String(duplicate));
-  });
-}
-
-function settleRail() {
-  if (dragging) return;
-  // scrollLeft is rounded to device pixels. Wrap whole cards, not fractional offsets.
-  const index = Math.round(-rail.scrollLeft / stride);
-  if (index >= count * 2 || index < count) {
-    rail.scrollLeft = -(count + index % count) * stride;
+function setupRail(rail, cards) {
+  const count = cards.length;
+  // The neighbouring sets supply the next cards while scrolling or swiping past either end.
+  rail.innerHTML = cards.join("").repeat(3);
+  let stride;
+  let dragging = false;
+  let settleTimer;
+  function alignRail() {
+    const width = rail.children[0].getBoundingClientRect().width + parseFloat(getComputedStyle(rail).columnGap);
+    const position = stride ? Math.round(-rail.scrollLeft / stride) % count : 0;
+    stride = width;
+    rail.scrollLeft = -(count + position) * stride;
+    updateVisibleCards();
   }
-  updateVisibleModels();
+
+  function updateVisibleCards() {
+    const first = Math.round(-rail.scrollLeft / stride);
+    Array.from(rail.children).forEach((card, index) => {
+      const duplicate = index < first || index >= first + count;
+      card.tabIndex = duplicate ? -1 : 0;
+      card.setAttribute("aria-hidden", String(duplicate));
+    });
+  }
+
+  function settleRail() {
+    if (dragging) return;
+    // scrollLeft is rounded to device pixels. Wrap whole cards, not fractional offsets.
+    const index = Math.round(-rail.scrollLeft / stride);
+    if (index >= count * 2 || index < count) {
+      rail.scrollLeft = -(count + index % count) * stride;
+    }
+    updateVisibleCards();
+  }
+
+  function moveCards(direction) {
+    if (dragging) return;
+    const position = Math.round(-rail.scrollLeft / stride);
+    rail.scrollTo({ left: -(position + direction) * stride, behavior: "smooth" });
+  }
+
+  rail.addEventListener("scroll", () => {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settleRail, 120);
+  }, { passive: true });
+  rail.addEventListener("pointerdown", () => { dragging = true; });
+  for (const type of ["pointerup", "pointercancel"]) {
+    window.addEventListener(type, () => {
+      if (!dragging) return;
+      dragging = false;
+      settleRail();
+    });
+  }
+
+  alignRail();
+  new ResizeObserver(alignRail).observe(rail);
+  return moveCards;
 }
 
-function moveModels(direction) {
-  if (dragging) return;
-  const position = Math.round(-rail.scrollLeft / stride);
-  rail.scrollTo({ left: -(position + direction) * stride, behavior: "smooth" });
-}
-
-rail.addEventListener("scroll", () => {
-  clearTimeout(settleTimer);
-  settleTimer = setTimeout(settleRail, 120);
-}, { passive: true });
-rail.addEventListener("pointerdown", () => { dragging = true; });
-for (const type of ["pointerup", "pointercancel"]) {
-  window.addEventListener(type, () => {
-    if (!dragging) return;
-    dragging = false;
-    settleRail();
-  });
-}
-
+const moveModels = setupRail($("#looks"), cards);
+const moveArticles = setupRail($("#home-articles"), articles.map(articleCard));
 document.querySelectorAll("[data-rail]").forEach(button => {
   button.addEventListener("click", () => moveModels(Number(button.dataset.rail)));
 });
-alignRail();
-new ResizeObserver(alignRail).observe(rail);
 
 setInterval(() => {
   if (document.hidden || $("dialog[open]")) return;
   moveBanner(1);
   moveModels(1);
+  moveArticles(1);
 }, 2000);

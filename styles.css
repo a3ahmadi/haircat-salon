@@ -369,8 +369,9 @@ h3 { line-height: 1.5; }
 .rail-navigation { display: flex; gap: 8px; }
 .rail-navigation button { border-color: #ffffff70; color: white; }
 .rail-navigation button:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
-.look-rail { display: flex; gap: 15px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain; }
-.look-rail::-webkit-scrollbar { display: none; }
+.look-rail, #home-articles { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-inline: contain; }
+.look-rail { gap: 15px; }
+.look-rail::-webkit-scrollbar, #home-articles::-webkit-scrollbar { display: none; }
 .look { padding: 0; border: 0; border-radius: 12px; color: white; }
 .look { flex: 0 0 calc((100% - 45px)/4); aspect-ratio: .79; scroll-snap-align: start; }
 .look img { object-position: center 32%; }
@@ -425,6 +426,7 @@ summary::-webkit-details-marker { display: none; }
 
 /* Magazine */
 .article-grid { display: grid; gap: 30px 21px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+#home-articles .article-card { flex: 0 0 calc((100% - 42px) / 3); min-width: 0; scroll-snap-align: start; }
 .article-card .crop { aspect-ratio: 1.5; border-radius: 10px; }
 .article-card small, .feature-story small { display: block; color: var(--muted); font-size: 14px; margin-block: 12px 6px; }
 .article-card h3 { font-size: clamp(18px,1.65vw,24px); font-weight: 850; }
@@ -563,6 +565,7 @@ dialog[open] { animation: arrive .22s ease-out; }
   .footer-nav h2 { width: 100%; }
   .reading-progress { top: 66px; }
   .chapter-nav { top: 88px; }
+  #home-articles .article-card { flex-basis: calc((100% - 14px) / 2); }
   .article-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 14px; }
   .feature-story, .story-opener { grid-template-columns: 1fr 1fr; gap: 18px; }
   .feature-story .crop { aspect-ratio: 1.1; }
@@ -643,6 +646,7 @@ dialog[open] { animation: arrive .22s ease-out; }
   .price-item:has(details[open]) .price-action { grid-column: 1/-1; justify-content: space-between; }
   .price-action { gap: 10px; font-size: 12px; }
   .mini-book { padding: 5px 10px; gap: 4px; min-height: 39px; font-size: 13px; }
+  #home-articles .article-card { flex-basis: 100%; }
   .article-grid { grid-template-columns: 1fr; gap: 14px; }
   .article-card { display: grid; grid-template-columns: 31% 1fr; gap: 13px; align-items: center; }
   .article-card .crop { aspect-ratio: 1.23; }
